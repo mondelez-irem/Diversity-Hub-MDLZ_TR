@@ -23,3 +23,11 @@ Select Siteyi düzenle, choose a page, select a block and adjust its width (1–
 ## Demo scope versus production
 The site uses localStorage/sessionStorage; layouts, cases (metadata only), accounts and approvals are browser-local and not shared. No authentication or authorization is enforced by a server. Do not use real passwords, HR reports or personal data. Demo reset codes are stored as one-way SHA-256 hashes only; this is NOT a production password storage architecture.
 For production, coordinate with Doğukan/IT on Microsoft Entra ID authentication and role claims, server-side access checks, SharePoint Lists or other approved storage (versioned content, layout drafts, approval decisions, calendar, tasks), Document Libraries for images, permission groups, and auditable publication. Anonymous cases need a separate confidential process, privacy and Legal review. The JSON layout export is a draft interchange format, not a global live deployment. Confirm licensing and SharePoint integration approach with IT.
+
+## Representative photos and PDFs
+Place lowercase PNG files in images/person/: hale.png, irem.png, mithat.png, sanem.png, hava.png, zeynep.png, esra.png, nur.png, zahide.png, ece.png, ipek.png. The hub shows equal alphabetical name/photo cards; missing photos show initials. The maintenance panel also accepts browser-local uploads. For shared photos use the repository folder.
+Place approved PDFs in resources/ and add entries in resources/catalog.js (category 0 = guides, 1 = presentations, 2 = training, 3 = reading, 4 = watching, 5 = listening, 6 = articles). A PDF is viewed inline, without a download button; this is not DRM, and browser/source access may still allow copying. Do not publish internal PDFs to a public repository.
+TR/EN switches interface language; editorial/user-uploaded documents retain their original language unless translated separately.
+
+## Editable representative roster
+In Management Portal → Representative photos, add or remove people (this does not delete login accounts). The Hub updates in the same browser. For GitHub-wide updates, export representatives.js and replace images/person/representatives.js in the repository. Add a 600 × 600 PNG named according to the path shown in the maintenance panel. Browser-local uploaded photos remain local; repository PNGs are shared.
