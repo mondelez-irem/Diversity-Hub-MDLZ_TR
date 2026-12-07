@@ -1,2 +1,28 @@
 // Replace with exported roster from the maintenance panel to update the GitHub deployment.
-const repositoryRepresentatives = null;
+const repositoryRepresentatives = [
+    "Beyza",
+    "Cansu",
+    "Diyar",
+    "Doğu",
+    "Ece",
+    "Ece G",
+    "Elif",
+    "Esra",
+    "Hale",
+    "Hande",
+    "Hava",
+    "İpek",
+    "İrem Ü",
+    "İrem Y",
+    "Mithat",
+    "Mustafa",
+    "Nur",
+    "Nurbahar",
+    "Onur",
+    "Sanem",
+    "Selin",
+    "Şilan",
+    "Tuğçe",
+    "Yaren",
+    "Zahide"
+];
