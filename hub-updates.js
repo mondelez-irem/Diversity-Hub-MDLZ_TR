@@ -42,7 +42,7 @@ const tr=(a,b)=>lang==='en'?b:a;
 const slug=n=>n.toLocaleLowerCase('tr-TR').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,
 '').replace(/\s+/g,'-');
 function personImage(n){
-  return profilePhotos[n]||'images/person/'+slug(n)+'.png'
+  return profilePhotos[n]||'images//'+slug(n)+'.png'
 }
 function personCard(n){
   return '<article class="person-card"><div class="person-photo"><img src="'+e(personImage(n))+'" alt="'+e(n)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>'+
@@ -80,13 +80,13 @@ function uploadPerson(index,file){
   r.readAsDataURL(file)
 }
 function personAdmin(){
-  return '<h2>'+tr('Temsilci fotoğrafları','Representative photos')+'</h2><p class="sub">'+tr('GitHub: images/person/isim.png · Yüklenen fotoğraf bu tarayıcıda öncelikli gösterilir.',
-  'GitHub: images/person/name.png · Uploaded photos override repository images in this browser.')+'</p><div class="card"><div class="workspace-head"><h3>'+
+  return '<h2>'+tr('Temsilci fotoğrafları','Representative photos')+'</h2><p class="sub">'+tr('GitHub: images//isim.png · Yüklenen fotoğraf bu tarayıcıda öncelikli gösterilir.',
+  'GitHub: images//name.png · Uploaded photos override repository images in this browser.')+'</p><div class="card"><div class="workspace-head"><h3>'+
   tr('Temsilci sayısı','Representative count')+': '+representativeNames.length+'</h3><button class="pill" onclick="exportRepresentatives()">'+
   tr('GitHub için listeyi indir','Export roster for GitHub')+'</button></div><form class="row" onsubmit="addRepresentative(event)"><input name="personName" required maxlength="80" style="flex:1" placeholder="'+
   tr('Yeni temsilci adı','New representative name')+'"><button class="btn">'+tr('+ Temsilci ekle','+ Add representative')+
   '</button></form></div><div class="people-grid">'+representativeNames.map((n,i)=>'<div class="card">'+personCard(n)+'<p class="file-path">'+
-  e('images/person/'+slug(n)+'.png')+'</p><label class="upload-label">'+tr('Fotoğraf yükle','Upload photo')+'<input type="file" accept="image/*" onchange="uploadPerson('+
+  e('images//'+slug(n)+'.png')+'</p><label class="upload-label">'+tr('Fotoğraf yükle','Upload photo')+'<input type="file" accept="image/*" onchange="uploadPerson('+
   i+',this.files[0])"></label><button class="pill" onclick="delete profilePhotos[representativeNames['+i+']];localStorage.setItem(\'deiProfilePhotos\',JSON.stringify(profilePhotos));render()">'+
   tr('Repo görseline dön','Use repository photo')+'</button> <button class="pill" onclick="removeRepresentative('+i+')">'+
   tr('Listeden kaldır','Remove from roster')+'</button></div>').join('')+'</div>'
