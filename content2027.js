@@ -106,3 +106,20 @@ const im=root.querySelector('.magphoto img');if(im){im.src='images/team.jpg';im.
 const a=root.querySelector('.desk-section');if(a)a.insertAdjacentHTML('afterend',v9daily());else root.insertAdjacentHTML('beforeend',v9daily());
 }translateUI();};
 render();
+
+/* V12 — Rainbow Mondelēz brand mark in the site header only. */
+(function(){
+ const brand=document.querySelector('body > header .brand');
+ if(!brand)return;
+ const label=brand.querySelector('small');
+ const previous=brand.innerHTML;
+ const logo=document.createElement('img');
+ logo.className='brand-logo';
+ logo.alt='Mondelēz International';
+ logo.width=1752;logo.height=897;
+ logo.onerror=function(){brand.innerHTML=previous;brand.classList.remove('brand-with-logo');};
+ brand.classList.add('brand-with-logo');
+ brand.replaceChildren(logo);
+ if(label)brand.appendChild(label);
+ logo.src='images/mondelez-dei-logo.png';
+})();

@@ -84,3 +84,17 @@
 .v11resourceactions a,.v8hero a.btn,.v8guidegrid a.btn{text-decoration:none}
 .v11resourceactions .btn{display:inline-block}
 @media(max-width:650px){.v11resources{grid-template-columns:1fr}.v11resourcecover{height:250px}}
+
+/* V12: keep the main purple header, provide a light lilac backdrop for the purple logo. */
+body > header:has(.brand-with-logo){background:linear-gradient(90deg,#faf6fc 0,#faf6fc calc(5% + 185px),#351354 calc(5% + 350px),#351354 100%);padding-top:10px;padding-bottom:10px}
+body > header .brand.brand-with-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;letter-spacing:0;line-height:1}
+body > header .brand-logo{display:block;width:164px;height:auto;max-height:84px;object-fit:contain}
+body > header .brand-with-logo small{color:#4b176a;font-size:9px;letter-spacing:1.8px;line-height:1.4;text-align:center;white-space:nowrap}
+@media(max-width:650px){
+ body > header:has(.brand-with-logo){background:#faf6fc;gap:10px;padding:10px 4%}
+ body > header .brand-logo{width:clamp(90px,28vw,143px);max-height:73px}
+ body > header .brand-with-logo small{font-size:8px;letter-spacing:.6px}
+ body > header:has(.brand-with-logo) .tag{color:#4b176a}
+ body > header:has(.brand-with-logo) .topright{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+ body > header:has(.brand-with-logo) .topright .btn{font-size:12px;padding:8px 10px}
+}
