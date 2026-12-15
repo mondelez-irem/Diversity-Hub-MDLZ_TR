@@ -42,7 +42,7 @@ const tr=(a,b)=>lang==='en'?b:a;
 const slug=n=>n.toLocaleLowerCase('tr-TR').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,
 '').replace(/\s+/g,'-');
 function personImage(n){
-  return profilePhotos[n]||'images//'+slug(n)+'.png'
+  return profilePhotos[n]||'images/person/'+slug(n)+'.png'
 }
 function personCard(n){
   return '<article class="person-card"><div class="person-photo"><img src="'+e(personImage(n))+'" alt="'+e(n)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>'+
@@ -80,13 +80,13 @@ function uploadPerson(index,file){
   r.readAsDataURL(file)
 }
 function personAdmin(){
-  return '<h2>'+tr('Temsilci fotoğrafları','Representative photos')+'</h2><p class="sub">'+tr('GitHub: images//isim.png · Yüklenen fotoğraf bu tarayıcıda öncelikli gösterilir.',
-  'GitHub: images//name.png · Uploaded photos override repository images in this browser.')+'</p><div class="card"><div class="workspace-head"><h3>'+
+  return '<h2>'+tr('Temsilci fotoğrafları','Representative photos')+'</h2><p class="sub">'+tr('GitHub: images/person/isim.png · Yüklenen fotoğraf bu tarayıcıda öncelikli gösterilir.',
+  'GitHub: images/person/name.png · Uploaded photos override repository images in this browser.')+'</p><div class="card"><div class="workspace-head"><h3>'+
   tr('Temsilci sayısı','Representative count')+': '+representativeNames.length+'</h3><button class="pill" onclick="exportRepresentatives()">'+
   tr('GitHub için listeyi indir','Export roster for GitHub')+'</button></div><form class="row" onsubmit="addRepresentative(event)"><input name="personName" required maxlength="80" style="flex:1" placeholder="'+
   tr('Yeni temsilci adı','New representative name')+'"><button class="btn">'+tr('+ Temsilci ekle','+ Add representative')+
   '</button></form></div><div class="people-grid">'+representativeNames.map((n,i)=>'<div class="card">'+personCard(n)+'<p class="file-path">'+
-  e('images//'+slug(n)+'.png')+'</p><label class="upload-label">'+tr('Fotoğraf yükle','Upload photo')+'<input type="file" accept="image/*" onchange="uploadPerson('+
+  e('images/person/'+slug(n)+'.png')+'</p><label class="upload-label">'+tr('Fotoğraf yükle','Upload photo')+'<input type="file" accept="image/*" onchange="uploadPerson('+
   i+',this.files[0])"></label><button class="pill" onclick="delete profilePhotos[representativeNames['+i+']];localStorage.setItem(\'deiProfilePhotos\',JSON.stringify(profilePhotos));render()">'+
   tr('Repo görseline dön','Use repository photo')+'</button> <button class="pill" onclick="removeRepresentative('+i+')">'+
   tr('Listeden kaldır','Remove from roster')+'</button></div>').join('')+'</div>'
@@ -100,7 +100,7 @@ function publicResources(i){
   })).filter(x=>x.r.visibility==='public')
 }
 function resourceHTML(){
-  return '<div class="eyebrow">'+tr('ÖĞREN · KEŞFET · GELİŞ','LEARN · EXPLORE · GROW')+'</div><h2>'+tr('Kaynaklar & Arşiv','Resources & Archive')+'</h2><p class="sub">'+
+  return '<div class="eyebrow">LEARN · EXPLORE · GROW</div><h2>'+tr('Kaynaklar & Arşiv','Resources & Archive')+'</h2><p class="sub">'+
   tr('Kaynakları doğrudan Hub içerisinde görüntüleyin.','View resources directly inside the Hub.')+'</p><div class="grid">'+
   resourceNames.map((n,i)=>'<article class="card resource-card"><div class="symbol">▤</div><h3>'+e(tr(...n))+'</h3><p>'+ (publicResources(i).length?publicResources(i).length+
   ' PDF':tr('Eklenecek','Coming soon'))+'</p><button class="btn light" onclick="openResources('+i+')">'+tr('Kaynakları görüntüle',
@@ -170,7 +170,7 @@ function removeResource(i,j){
   render()
 }
 const translations={
-  'İç kullanım':'Internal use','MONDELĒZ TÜRKİYE · DEI':'MONDELĒZ TÜRKİYE · DEI','Ana Sayfa':'Home','Etkinlikler':'Events','Aylık Bülten':'Monthly Newsletter','Kaynaklar & Arşiv':'Resources & Archive',
+  'Ana Sayfa':'Home','Etkinlikler':'Events','Aylık Bülten':'Monthly Newsletter','Kaynaklar & Arşiv':'Resources & Archive',
   'Global DEI':'Global DEI','Temsilciler':'Representatives','Öneri & Bildirim':'Suggestions & Feedback',
   'Yönetim Paneli':'Management Portal','Siteyi düzenle':'Edit site','Çıkış':'Sign out','Farklılıklarımızla':'Through our differences,',
   'daha güçlüyüz.':'we are stronger.','Manifestomuzu keşfet':'Discover our manifesto','Bizden hikâyeler':'Stories from our community',
@@ -268,4 +268,3 @@ render=function(){
   translateUI();
   document.documentElement.lang=lang
 };
-

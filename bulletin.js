@@ -41,7 +41,7 @@ function deskSave() {
   catch { alert(deskT('Depolama alanı dolu. Görseli GitHub yolu ile ekleyin.','Storage is full. Use a repository image path.')); return false; }
 }
 function deskMedia(item) {
-  const image = deskImage(item.image);
+  const image = deskImage((lang==='en'?item.imageEN:item.imageTR)||item.image);
   return image ? '<img class="desk-media" src="'+e(image)+'" alt="'+e(deskText(item,'title'))+'">' :
     '<div class="desk-art desk-'+e(item.type)+'"><span>DEI · 2027</span><strong>'+({event:'↗',award:'✦',leadership:'“',newsletter:'▤',announcement:'✳'}[item.type]||'✦')+'</strong><small>'+e(deskLabel(deskTypes,item.type))+'</small></div>';
 }
@@ -116,7 +116,7 @@ function deskAdmin() {
     '<label>Ayrıntılı metin (TR)<textarea name="detailTR">'+e(item.detailTR||'')+'</textarea></label><label>Full text (EN)<textarea name="detailEN">'+e(item.detailEN||'')+'</textarea></label>'+deskField('date',label('Etkinlik tarihi','Event date'),item.date,'date')+deskField('deadline',label('Son başvuru tarihi','Registration deadline'),item.deadline,'date')+
     deskField('month',label('Bülten ayı','Newsletter month'),item.month,'month')+deskField('contact',label('İletişim kişisi','Contact person'),item.contact)+
     deskField('link',label('Katılım / içerik bağlantısı','Registration / content link'),item.link)+deskField('related',label('İlgili kaynak bağlantısı','Related resource link'),item.related)+
-    deskField('image',label('Görsel yolu (images/duyurular/...)','Image path (images/duyurular/...)'),item.image?.startsWith('data:')?'':item.image)+
+    deskField('imageTR','Görsel TR',item.imageTR)+deskField('imageEN','Image EN',item.imageEN)+deskField('image',label('Görsel yolu (images/duyurular/...)','Image path (images/duyurular/...)'),item.image?.startsWith('data:')?'':item.image)+
     '<label>'+label('PNG / JPG yükle','Upload PNG / JPG')+'<input name="file" type="file" accept="image/png,image/jpeg,image/webp"></label></div>'+
     '<label>'+label('Kart düzeni','Card layout')+'<select name="mode"><option value="split" '+(item.mode!=='banner'?'selected':'')+'>'+label('Görsel yanında metin','Image beside text')+'</option><option value="banner" '+(item.mode==='banner'?'selected':'')+'>'+label('Görsel üstte, metin altta','Full image above text')+'</option></select></label><button class="btn">'+label('Taslak kaydet','Save draft')+'</button></form>':'')+
     '<div class="section">'+deskItems.map(x=>'<div class="card desk-list"><div><span class="desk-chip">'+deskLabel(deskStatuses,x.status)+'</span><h3>'+e(deskText(x,'title'))+'</h3><p>'+deskLabel(deskTypes,x.type)+'</p></div><div class="desk-actions">'+
@@ -150,7 +150,7 @@ async function deskSubmit(ev) {
   ev.preventDefault(); if(!deskCanEdit())return;
   const f=ev.currentTarget, data=new FormData(f), existing=deskItems.find(x=>x.id===deskEdit);
   const item={id:existing?.id||crypto.randomUUID(),status:'draft',votes:[],featured:data.has('featured')};
-  for(const k of ['type','titleTR','titleEN','textTR','textEN','detailTR','detailEN','date','deadline','month','contact','link','related','image','mode'])item[k]=String(data.get(k)||'').trim();
+  for(const k of ['type','titleTR','titleEN','textTR','textEN','detailTR','detailEN','date','deadline','month','contact','link','related','image','imageTR','imageEN','mode'])item[k]=String(data.get(k)||'').trim();
   if(!item.titleTR||!item.titleEN){alert(deskT('Her iki dilde başlık girin.','Enter a title in both languages.'));return;}
   if(item.type==='newsletter'&&!item.month){alert(deskT('Bülten ayını seçin.','Choose the newsletter month.'));return;}
   const file=f.elements.file.files[0];
@@ -158,6 +158,7 @@ async function deskSubmit(ev) {
     if(file.size>1500000){alert(deskT('1,5 MB üzerindeki görselleri GitHub klasörüne yükleyin.','Upload images above 1.5 MB to the repository.'));return;}
     item.image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
   }else if(!item.image&&existing?.image?.startsWith('data:'))item.image=existing.image;
+  
   const before=deskItems;
   deskItems=existing?deskItems.map(x=>x.id===item.id?item:x):[...deskItems,item];
   if(!deskSave()){deskItems=before;return;}

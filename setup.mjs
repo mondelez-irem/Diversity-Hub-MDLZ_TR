@@ -1,0 +1,6 @@
+import {db,pinRecord} from './db.mjs';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {randomInt} from 'node:crypto';
+const roster=JSON.parse(readFileSync('roster.json','utf8')), reset=process.argv[2], used=new Set(), output=[];
+for(const u of roster){const old=db.prepare('SELECT * FROM users WHERE username=?').get(u.username);if(old&&reset!==u.username)continue;let pin;do{pin=String(randomInt(0,1000000)).padStart(6,'0')}while(used.has(pin));used.add(pin);const {salt,hash}=pinRecord(pin);db.prepare('INSERT INTO users VALUES(?,?,?,?,?,1) ON CONFLICT(username) DO UPDATE SET salt=excluded.salt,hash=excluded.hash,temporary=1').run(u.username,u.name,u.role,salt,hash);db.prepare('DELETE FROM sessions WHERE username=?').run(u.username);output.push(u.username+'\t'+pin);}
+if(output.length){const folder=process.env.DEI_DATA_DIR||'runtime';mkdirSync(folder,{recursive:true,mode:0o700});const file=folder+'/initial-'+Date.now()+'.pins.txt';writeFileSync(file,'Kullanıcı\tGeçici PIN\n'+output.join('\n')+'\n',{mode:0o600,flag:'wx'});console.log('Geçici PIN listesi: '+file+' — kişilere ayrı ayrı iletin ve dosyayı silin.');}else console.log('Hesaplar zaten hazır. Tek kullanıcı sıfırlama: npm run setup -- kullanıcıadı');

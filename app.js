@@ -116,6 +116,6 @@ function render(){
   r[1],r[2]))):page==='Global DEI'?intro('Global DEI','Diversity & Inclusion Manifesto')+'<div class="hero"><div><div class="eyebrow">Our core value</div><h1>Embrace the power of difference.</h1><p>Farklılıklarımız inovasyon ve büyümenin kaynağı. Her sesin duyulduğu, herkesin ait hissettiği bir kültürü birlikte kuruyoruz.</p></div></div>'+
   section('CU DEI Framework',grid(['Colleagues — Temsiliyet','Culture — Aidiyet','Community — Bağlılık'].map(t=>card(t,
   'Çeşitlilik, eşitlik ve kapsayıcılık kültürümüzün temel taşı.')))):page==='Temsilciler'?(typeof peopleHTML==='function'?peopleHTML():intro('Temsilciler',
-  '')):page==='Öneri & Bildirim'?report():panel();
+  '')):page==='Öneri & Bildirim'?report():['Rehber','Taahhütler'].includes(page)?'':panel();
   document.getElementById('main').innerHTML=html
 }

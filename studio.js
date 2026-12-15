@@ -19,7 +19,7 @@ const defaults=[{
 },{
   name:'Temsilci',username:'temsilci',role:'Temsilci'
 }];
-let accounts=JSON.parse(localStorage.getItem('deiAccounts')||'null')||defaults, session=JSON.parse(sessionStorage.getItem('deiSession')||'null'),
+let accounts=JSON.parse(localStorage.getItem('deiAccounts')||'null')||defaults, session=null,
  live=JSON.parse(localStorage.getItem('deiLayoutLive')||'{}'),draft=JSON.parse(localStorage.getItem('deiLayoutDraft')||'{}'),
 studioPage=pages[0],selected=0,previewOnly=false,studioMessage='';
 const baseRender=render;
@@ -57,20 +57,7 @@ async function digest(v){
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).map(x=>x.toString(16).padStart(2,
   '0')).join('')
 }
-async function demoLogin(ev){
-  ev.preventDefault();
-  const f=ev.currentTarget,a=accounts.find(x=>x.username===f.username.value.trim().toLowerCase()&&!x.disabled),
-  valid=a&&(a.hash?await digest(f.password.value)===a.hash:f.password.value==='DEI2026');
-  if(!valid){
-    document.getElementById('login-error').textContent=tr('Kullanıcı adı veya erişim kodu hatalı.','Incorrect username or access code.');
-    return
-  }
-  session={
-    name:a.name,username:a.username,role:a.role
-  };
-  syncSession();
-  go('Yönetim Paneli')
-}
+async function demoLogin(ev){ev.preventDefault();go('Yönetim Paneli');}
 function accountUI(){
   return ('<div class="notice">Demo hesap yöneticisi. Şifreler görüntülenmez; erişim kodu sıfırlanabilir. Gerçek hesaplar için Microsoft Entra ID gerekir.</div>' +
     '<div class="tablewrap account-table"><table><thead><tr><th>Ad</th><th>Kullanıcı adı</th><th>' +
@@ -367,7 +354,7 @@ render=function(){
   syncSession();
   let root=document.getElementById('main');
   document.querySelector('.topright').innerHTML=(session?'<span class="tag">'+e(session.name)+' · '+e(roleNames[session.role])+
-  '</span>':'<span class="tag">İç kullanım</span>')+(roleAccess()?'<button class="btn light" onclick="go(\'Siteyi düzenle\')">Siteyi düzenle</button>':'')+
+  '</span>':'')+(roleAccess()?'<button class="btn light" onclick="go(\'Siteyi düzenle\')">Siteyi düzenle</button>':'')+
   '<button class="btn gold" onclick="go(\'Yönetim Paneli\')">Yönetim Paneli</button>'+(session?'<button class="btn light" onclick="signOut()">Çıkış</button>':'');
   if(page==='Siteyi düzenle'){
     if(!roleAccess()){

@@ -1,0 +1,14 @@
+[
+ {"username":"irem","name":"İrem","role":"owner"},
+ {"username":"irem.icerik","name":"İrem (İçerik)","role":"editor"},
+ {"username":"hale","name":"Hale","role":"lead"},
+ {"username":"mithat","name":"Mithat","role":"reviewer"},
+ {"username":"sanem","name":"Sanem","role":"reviewer"},
+ {"username":"hava","name":"Hava","role":"reviewer"},
+ {"username":"zeynep","name":"Zeynep","role":"representative"},
+ {"username":"esra","name":"Esra","role":"representative"},
+ {"username":"nur","name":"Nur","role":"representative"},
+ {"username":"zahide","name":"Zahide","role":"representative"},
+ {"username":"ece","name":"Ece","role":"representative"},
+ {"username":"ipek","name":"İpek","role":"representative"}
+]

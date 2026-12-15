@@ -46,8 +46,8 @@ calendarHTML=function(){
     month:'long',year:'numeric'
   });
   return '<section class="card mini-calendar"><div class="workspace-head"><div><span class="eyebrow">'+L('ETKİNLİK TAKVİMİ',
-  'EVENT CALENDAR')+'</span><h3>'+e(name)+('</h3></div><div class="row"><button class="pill" onclick="calShift(-1)" aria-label="'+L('Önceki ay','Previous month')+'">' +
-    '‹</button><button class="pill" onclick="calShift(1)" aria-label="'+L('Sonraki ay','Next month')+'">›</button></div>' +
+  'EVENT CALENDAR')+'</span><h3>'+e(name)+('</h3></div><div class="row"><button class="pill" onclick="calShift(-1)" aria-label="Previous month">' +
+    '‹</button><button class="pill" onclick="calShift(1)" aria-label="Next month">›</button></div>' +
     '</div><div class="cal-grid">')+
   (lang==='en'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz']).map(d=>'<b>'+d+'</b>').join('')+
   Array.from({
@@ -142,15 +142,15 @@ peopleHTML=function(){
   b)=>a.localeCompare(b,'tr')).map(personCard).join('')+'</div>'
 };
 function globalSoon(){
-  return '<section class="global-soon"><span class="eyebrow">'+L('KÜRESEL ÇEŞİTLİLİK VE KAPSAYICILIK','GLOBAL DEI')+'</span><h2>'+L('Dünyayla birlikte',
-  'Connected across the world')+'</h2><p>'+L('Küresel çeşitlilik, eşitlik ve kapsayıcılık içerikleri yakında burada.','Global DEI content coming soon.')+'</p><span class="badge">'+
+  return '<section class="global-soon"><span class="eyebrow">GLOBAL DEI</span><h2>'+L('Dünyayla birlikte',
+  'Connected across the world')+'</h2><p>'+L('Global DEI içerikleri yakında burada.','Global DEI content coming soon.')+'</p><span class="badge">'+
   L('Yakında','Coming soon')+'</span></section>'
 }
 function discoveryHTML(){
-  const picks=[['Kitap','Book',L('Kültür Haritası','The Culture Map'),'Erin Meyer',L('Kültürler arası iletişim ve iş birliği.',
-  'Cross-cultural communication and collaboration.'),'https://erinmeyer.com/','book'],['Film','Film',L('Gizli Sayılar','Hidden Figures'),
+  const picks=[['Kitap','Book','The Culture Map','Erin Meyer',L('Kültürler arası iletişim ve iş birliği.',
+  'Cross-cultural communication and collaboration.'),'https://erinmeyer.com/','book'],['Film','Film','Hidden Figures',
   '2016',L('Bilim ve fırsat eşitliği üzerine bir hikâye.','A story about science and equal opportunity.'),
-  'https://family.20thcenturystudios.com/movies/hidden-figures/','film'],['Podcast','Podcast',L('Eleştiriyi sevmeyi öğrenmek','How to love criticism'),
+  'https://family.20thcenturystudios.com/movies/hidden-figures/','film'],['Podcast','Podcast','How to love criticism',
   'WorkLife · Adam Grant',L('Geri bildirim kültürünü yeniden düşünmek.','Rethinking feedback culture.'),
   'https://www.ted.com/talks/worklife_with_adam_grant_how_to_love_criticism','podcast']];
   return '<section class="section"><span class="eyebrow">'+L('OKU · İZLE · DİNLE','READ · WATCH · LISTEN')+'</span><h2>'+L('Keşif listesi',
@@ -168,7 +168,7 @@ render=function(){
   if(page==='Global DEI')root.innerHTML=globalSoon();
   if(page==='Aylık Bülten'){
     root.innerHTML='<span class="eyebrow">'+L('HİKÂYELER · İLHAM · GÜNDEM','STORIES · INSPIRATION · NEWS')+'</span><h2>'+L('DEI Editoryal',
-    'DEI Editorial')+'</h2>'+storyCards()+section(L('İzleme listesi','Watch list'),'<p class="sub">'+L('İzle · Öğren · Düşün','Watch · Learn · Reflect')+'</p>'+talkCards())+newsletter()
+    'DEI Editorial')+'</h2>'+storyCards()+section(L('İzleme listesi','Watch list'),talkCards())+newsletter()
   }
   if(page==='Etkinlikler'){
     root.innerHTML=events();
@@ -188,12 +188,6 @@ render=function(){
   document.querySelectorAll('nav button').forEach(b=>{
     if(b.textContent==='Global DEI')b.classList.add('global-nav')
   });
-  const footer = document.querySelector('.footer');
-  if (footer) footer.innerHTML = '<span>'+L('Mondelēz Türkiye · Çeşitlilik, Eşitlik ve Kapsayıcılık','Mondelēz Türkiye · Diversity, Equity & Inclusion')+'</span><span>2027 · '+L('Çeşitlilik Merkezi','DEI Hub')+'</span>';
-  const brand = document.querySelector('.brand small');
-  if (brand) brand.textContent = L('TÜRKİYE · ÇEŞİTLİLİK MERKEZİ','TÜRKİYE · DEI HUB');
   translateUI();
-  if(lang==='tr') document.querySelectorAll('nav button').forEach(b=>{if(b.textContent==='Global DEI')b.textContent='Küresel DEI'});
 };
 render();
-

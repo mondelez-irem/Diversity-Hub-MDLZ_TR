@@ -1,0 +1,48 @@
+import {createServer} from 'node:http';
+import {readFileSync,statSync,createReadStream} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {db,checkPin,pinRecord,tokenHash,userView} from './db.mjs';
+import {seed} from './seed.mjs';
+const port=Number(process.env.PORT||3000), host=process.env.HOST||'127.0.0.1', root=resolve('public');
+const secure=process.env.COOKIE_SECURE==='1';
+const allowedPages=['Ana Sayfa','Etkinlikler','Aylık Bülten','Kaynaklar & Arşiv','Rehber','Taahhütler','Global DEI','Temsilciler','Öneri & Bildirim'];
+const allowTypes=['event','award','leadership','newsletter','announcement'];
+const isPublisher=u=>['owner','editor'].includes(u.role);
+const canWrite=u=>['owner','editor','representative'].includes(u.role);
+const save=a=>db.prepare('INSERT INTO articles VALUES(?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload').run(a.id,JSON.stringify(a));
+const get=id=>{const r=db.prepare('SELECT payload FROM articles WHERE id=?').get(id);return r&&JSON.parse(r.payload)};
+const all=()=>db.prepare('SELECT payload FROM articles').all().map(r=>JSON.parse(r.payload));
+for(const item of seed)if(!get(item.id))save({id:item.id,author:'irem',status:'published',data:item,live:item,reviewers:[],votes:[],revision:1,history:[]});
+const users=()=>db.prepare('SELECT username,name,role,temporary FROM users ORDER BY name').all().map(userView);
+const audit=(u,action,id)=>db.prepare('INSERT INTO audit VALUES(?,?,?,?)').run(new Date().toISOString(),u.username,action,id);
+function err(message,status=400){throw Object.assign(new Error(message),{status});}
+function user(req){let t=(req.headers.cookie||'').match(/(?:^|; *)dei_token=([a-f0-9]{64})(?:;|$)/)?.[1];if(!t)return null;return db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.username=s.username WHERE s.token=? AND s.expires>?').get(tokenHash(t),Date.now())||null;}
+const cookie=t=>'dei_token='+t+'; Path=/; HttpOnly; SameSite=Strict; '+(secure?'Secure; ':'')+(t?'Max-Age=28800':'Max-Age=0');
+function rate(key){const now=Date.now(),r=db.prepare('SELECT * FROM attempts WHERE key=?').get(key);if(r&&r.until>now&&r.n>=5)err('Çok fazla giriş denemesi. 15 dakika sonra tekrar deneyin.',429);db.prepare('INSERT INTO attempts VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET n=excluded.n,until=excluded.until').run(key,r&&r.until>now?r.n+1:1,r&&r.until>now?r.until:now+900000);}
+async function body(req){let chunks=[],size=0;for await(const c of req){size+=c.length;if(size>7_000_000)err('Dosya çok büyük.',413);chunks.push(c);}try{return JSON.parse(Buffer.concat(chunks).toString()||'{}')}catch{err('Geçersiz JSON.');}}
+function image(v){if(!v)return '';if(/^images\/[a-zA-Z0-9._/-]+$/.test(v)&&!v.includes('..'))return v;if(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(v)&&v.length<2_100_000)return v;err('Görsel geçersiz: PNG, JPEG, WebP veya depo içi görsel yolu kullanın.');}
+function clean(d){const x={};for(const k of ['titleTR','titleEN','textTR','textEN','detailTR','detailEN','date','deadline','month','contact','link','related']){x[k]=String(d[k]||'').trim();if(x[k].length>(k.startsWith('detail')?40000:5000))err('Metin sınırı aşıldı.');}if(!x.titleTR||!x.titleEN||!x.textTR||!x.textEN)err('Her iki dilde başlık ve kısa metin gerekli.');for(const k of ['link','related'])if(x[k]&&!/^https:\/\//i.test(x[k]))err('Bağlantılar HTTPS olmalı.');for(const k of ['image','imageTR','imageEN'])x[k]=image(d[k]);if(!allowTypes.includes(d.type)||!allowedPages.includes(d.target))err('Tür veya sayfa geçersiz.');x.type=d.type;x.target=d.target;x.featured=!!d.featured;x.mode=d.mode==='banner'?'banner':'split';if(x.type==='newsletter'&&!/^\d{4}-\d{2}$/.test(x.month))err('Bülten ayı gerekli.');return x;}
+function checkVersion(a,b){if(a.revision!==b.revision)err('Bu içerik değişti. Yenileyip tekrar deneyin.',409);}
+function visible(a,u){return isPublisher(u)||a.author===u.username||a.reviewers.includes(u.username)||u.role==='lead';}
+function transition(a,u,action,note=''){const selected=a.reviewers.includes(u.username);if(action==='submit'&&canWrite(u)&&(a.author===u.username||isPublisher(u))&&a.status==='draft'){a.status=a.reviewers.filter(x=>x!=='hale').length?'review':'lead';a.votes=[];}else if(action==='approve'&&selected&&a.status==='review'&&u.role==='reviewer'&&!a.votes.includes(u.username)){a.votes.push(u.username);if(a.reviewers.filter(x=>x!=='hale').every(x=>a.votes.includes(x)))a.status='lead';}else if(action==='approve'&&u.role==='lead'&&a.status==='lead'){a.votes.push(u.username);a.status='final';}else if(action==='revise'&&((selected&&a.status==='review')||(u.role==='lead'&&a.status==='lead'))){if(!note.trim())err('Revizyon gerekçesi gerekli.');a.status='draft';a.votes=[];}else if(action==='publish'&&isPublisher(u)&&a.status==='final'){a.status='published';a.live={...a.data,id:a.id,status:'published'};}else if(action==='archive'&&isPublisher(u)&&a.status==='published'){a.status='archived';a.live=null;}else err('Bu işlem için yetkiniz yok veya içerik uygun aşamada değil.',403);a.revision++;a.history.push({at:new Date().toISOString(),by:u.name,action,note:note.slice(0,2000)});save(a);audit(u,action,a.id);return a;}
+function json(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data));}
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.pdf':'application/pdf','.svg':'image/svg+xml'};
+const server=createServer(async(req,res)=>{try{
+const url=new URL(req.url,'http://localhost'),p=url.pathname,m=req.method;res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Content-Type-Options','nosniff');
+if(!p.startsWith('/api/')){if(!['GET','HEAD'].includes(m))err('Method',405);const f=resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(!f.startsWith(root+sep)||!statSync(f,{throwIfNoEntry:false})?.isFile())err('Not found',404);res.writeHead(200,{'content-type':mime[extname(f)]||'application/octet-stream','cache-control':'private, no-cache'});if(m==='HEAD')return res.end();return createReadStream(f).pipe(res);}
+if(m!=='GET'){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))err('JSON required',415);const origin=req.headers.origin;if(origin&&new URL(origin).host!==req.headers.host)err('Origin rejected',403);}
+if(p==='/api/public'&&m==='GET')return json(res,200,all().filter(a=>a.live).map(a=>a.live));
+if(p==='/api/login'&&m==='POST'){const b=await body(req),username=String(b.username||'').toLowerCase().trim(),pin=String(b.pin||'');rate('ip:'+req.socket.remoteAddress);rate('user:'+username);const u=db.prepare('SELECT * FROM users WHERE username=?').get(username);if(!u||!checkPin(pin,u))err('Kullanıcı adı veya PIN hatalı.',401);db.prepare('DELETE FROM attempts WHERE key=?').run('user:'+username);db.prepare('DELETE FROM attempts WHERE key=?').run('ip:'+req.socket.remoteAddress);const t=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(tokenHash(t),username,Date.now()+28800000);res.setHeader('Set-Cookie',cookie(t));return json(res,200,userView(u));}
+const u=user(req);if(!u)err('Oturum açın.',401);
+if(p==='/api/me'&&m==='GET')return json(res,200,userView(u));
+if(p==='/api/logout'&&m==='POST'){const t=(req.headers.cookie||'').match(/dei_token=([a-f0-9]{64})/)?.[1];if(t)db.prepare('DELETE FROM sessions WHERE token=?').run(tokenHash(t));res.setHeader('Set-Cookie',cookie(''));return json(res,200,{});}
+if(p==='/api/pin'&&m==='POST'){const b=await body(req);if(!checkPin(String(b.old||''),u)||!/^\d{6}$/.test(b.pin)||b.pin===b.old)err('Mevcut PIN ve farklı 6 haneli yeni PIN gerekli.');const h=pinRecord(b.pin);db.prepare('UPDATE users SET salt=?,hash=?,temporary=0 WHERE username=?').run(h.salt,h.hash,u.username);return json(res,200,{...userView(u),temporary:false});}
+if(u.temporary)err('Önce geçici PIN’i değiştirin.',403);
+if(p==='/api/users'&&m==='GET')return json(res,200,users());
+if(p==='/api/articles'&&m==='GET')return json(res,200,all().filter(a=>visible(a,u)));
+if(p==='/api/articles'&&m==='POST'){if(!canWrite(u))err('İçerik oluşturma yetkiniz yok.',403);const b=await body(req),data=clean(b.data||{}),a=b.id?get(b.id):null;if(b.id&&!a)err('İçerik bulunamadı.',404);if(a){checkVersion(a,b);if(!((a.author===u.username||isPublisher(u))&&['draft','published','archived'].includes(a.status)))err('Bu içeriği düzenleyemezsiniz.',403);}const reviewers=[...new Set(Array.isArray(b.reviewers)?b.reviewers:[])];if(reviewers.some(x=>!users().some(k=>k.username===x&&['reviewer','lead'].includes(k.role))))err('Geçersiz onaycı.');if(!reviewers.includes('hale'))reviewers.push('hale');const next={id:a?.id||randomUUID(),author:a?.author||u.username,status:'draft',data,live:a?.live||null,reviewers,votes:[],revision:(a?.revision||0)+1,history:[...(a?.history||[]),{at:new Date().toISOString(),by:u.name,action:'draft'}]};save(next);audit(u,'draft',next.id);return json(res,200,next);}
+if(p==='/api/transition'&&m==='POST'){const b=await body(req),a=get(b.id);if(!a||!visible(a,u))err('İçerik bulunamadı.',404);checkVersion(a,b);return json(res,200,transition(a,u,b.action,String(b.note||'')));}
+err('Not found',404);
+}catch(e){if(!e.status)console.error(e);if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'Sunucu hatası.'});else res.end();}});
+server.listen(port,host,()=>console.log('DEI Hub http://'+host+':'+port));
