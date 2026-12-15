@@ -1,16 +1,33 @@
-DEI HUB – V10 GÖRSEL VE İÇERİK GÜNCELLEMESİ
-Mevcut GitHub adresi değişmeden kullanılacak küçük güncelleme paketi.
+DEI HUB V11 – EKSİK GÖRSELLER, PDF'LER VE KAYNAKLAR SAYFASI
 
-1. Mevcut GitHub reposunda index.html ile aynı dizindeki content2027.js ve content2027.css dosyalarını bu paketteki dosyalarla DEĞİŞTİRİN.
-   (Önceki paketinizde public/ klasörü altında bulunuyorsa, o klasördeki dosyaları değiştirmelisiniz.)
-2. Commit changes ile kaydedin. Repo, branch veya Pages ayarlarını değiştirmeyin.
-3. Yayın güncellendikten sonra Ctrl+F5 ile tarayıcı önbelleğini yenileyin.
-   İsterseniz index.html içerisindeki content2027.css?v=8 ve content2027.js?v=9 bağlantılarının sonunu ?v=10 olarak güncelleyebilirsiniz.
-4. images/, resources/, images/person/ ve published-content.js dosyalarına dokunmayın.
+Mevcut site adresi korunur. Repo silinmez. V10 üstüne bu paketi yükleyin.
+ÖNEMLİ: ZIP'i açın; ZIP dosyasını veya dış klasörü siteye yüklemeyin.
 
-Bu güncelleme önceki V8/V9 paketlerinin iki dosyasıyla uyumludur. Yeni görsel dosyası gerekmez.
-Mevcut sunucu/panel davranışları değiştirilmedi.
-Townhall 2 ve 3'ün gerçek görselleri henüz verilmediği için mevcut yer tutucular korunmuştur.
-Bültenler: Ocak, Temmuz, Ekim 2026 (TR/EN orijinalleri).
-Uluslararası günler: BM bağlantıları, temsili görseller, şirket etkinliklerinden ayrı takvim.
-Şirket içi belgeleri sadece yetkili, erişimi kısıtlanmış alanda yayınlayın.
+1. GitHub Pages'ın mevcut index.html dosyasının bulunduğu dizinde
+   content2027.js ve content2027.css dosyalarını yenileriyle değiştirin.
+
+2. Paketteki images klasörünün İÇERİĞİNİ mevcut images klasörüyle birleştirin:
+   images/team.jpg
+   images/guide/p01.webp ... p45.webp (Türkçe)
+   images/guide-en/p01.webp ... p45.webp (İngilizce)
+   images/2026/ (4 kaynak görseli; mevcut diğer dosyalara dokunmayın)
+   guide ve guide-en klasörleri 2026'nın içinde değil, onunla aynı seviyede olmalı.
+   images/duyurular ve images/person klasörlerine dokunmayın.
+
+3. Paketteki resources klasöründeki 4 PDF'yi mevcut resources klasörüne yükleyin:
+   resources/cek-basucu-rehberi-tr.pdf
+   resources/dei-bedside-guide-en.pdf
+   resources/ketem-istanbul-tr.pdf
+   resources/ketem-istanbul-en.pdf
+   resources/catalog.js dosyasını SİLMEYİN.
+   PDF'leri images altında saklamayın; adları ve küçük harfleri değiştirmeyin.
+
+4. Commit changes. Yayın güncellendiğinde Ctrl+F5 ile siteyi yenileyin.
+   Önbellek sorunu olursa mevcut index.html'de content2027.css ve
+   content2027.js bağlantılarının sonundaki ?v= değerlerini ?v=11 yapın.
+   index.html'i yeniden yüklemek gerekmez.
+
+V11: ana banner ekip fotoğrafı; rehber görselleri ve doğrudan PDF bağlantıları;
+Kaynaklar & Arşiv'de yalnızca dört gerçek mevcut kaynak; boş kategoriler yok.
+Diğer ayarlar, profiller ve duyurular korunur.
+İç kullanım belgelerini yalnızca şirket tarafından yetkilendirilmiş, erişimi kısıtlanmış ortamda yayınlayın.
