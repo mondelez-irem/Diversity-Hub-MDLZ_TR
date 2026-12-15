@@ -1,0 +1,16 @@
+DEI HUB – V10 GÖRSEL VE İÇERİK GÜNCELLEMESİ
+Mevcut GitHub adresi değişmeden kullanılacak küçük güncelleme paketi.
+
+1. Mevcut GitHub reposunda index.html ile aynı dizindeki content2027.js ve content2027.css dosyalarını bu paketteki dosyalarla DEĞİŞTİRİN.
+   (Önceki paketinizde public/ klasörü altında bulunuyorsa, o klasördeki dosyaları değiştirmelisiniz.)
+2. Commit changes ile kaydedin. Repo, branch veya Pages ayarlarını değiştirmeyin.
+3. Yayın güncellendikten sonra Ctrl+F5 ile tarayıcı önbelleğini yenileyin.
+   İsterseniz index.html içerisindeki content2027.css?v=8 ve content2027.js?v=9 bağlantılarının sonunu ?v=10 olarak güncelleyebilirsiniz.
+4. images/, resources/, images/person/ ve published-content.js dosyalarına dokunmayın.
+
+Bu güncelleme önceki V8/V9 paketlerinin iki dosyasıyla uyumludur. Yeni görsel dosyası gerekmez.
+Mevcut sunucu/panel davranışları değiştirilmedi.
+Townhall 2 ve 3'ün gerçek görselleri henüz verilmediği için mevcut yer tutucular korunmuştur.
+Bültenler: Ocak, Temmuz, Ekim 2026 (TR/EN orijinalleri).
+Uluslararası günler: BM bağlantıları, temsili görseller, şirket etkinliklerinden ayrı takvim.
+Şirket içi belgeleri sadece yetkili, erişimi kısıtlanmış alanda yayınlayın.
